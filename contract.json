@@ -28,5 +28,16 @@
     "violate": { "method": "POST", "path": "/api/tickets/{id}/replies", "body": { "author": "Петров", "text": "Проблема" } },
     "expect_status": 409
   },
-  "stats_path": "/api/tickets/stats"
+  "stats_path": "/api/tickets/stats",
+  "auth": {
+    "scheme": "basic",
+    "register_path": "/auth/register",
+    "login_path": "/auth/login",
+    "me_path": "/auth/me",
+    "login_field": "username",
+    "password_field": "password",
+    "token_field": "access_token",
+    "owner_field": "owner_id",
+    "admin": { "username": "admin", "password": "admin-test-pass" }
+  }
 }

@@ -1,22 +1,320 @@
+### 1. Проверка, что сервер жив
 GET http://localhost:8000/health
 
-###
+### 2. Получить список всех обращений
 GET http://localhost:8000/api/tickets
 
-###
+### 3. Создать обращение 
 POST http://localhost:8000/api/tickets
 Content-Type: application/json
 
-{"subject": "Не работает вход", "description": "Ошибка 500", "status": "open"}
+{
+  "subject": "Не работает вход",
+  "description": "Ошибка 500",
+  "status": "open"
+}
 
-###
+### 4. Получить обращение по id
 GET http://localhost:8000/api/tickets/1
 
-###
+### 5. Обновить обращение (PATCH) 
 PATCH http://localhost:8000/api/tickets/1
 Content-Type: application/json
 
-{"status": "closed"}
+{
+  "status": "closed"
+}
 
-###
+### 6. Удалить обращение 
 DELETE http://localhost:8000/api/tickets/7
+
+### 7. Ошибка: пустой subject (400, поле subject)
+POST http://localhost:8000/api/tickets
+Content-Type: application/json
+
+{
+  "subject": ""
+}
+
+### 8. Ошибка: неправильный status (400, поле status)
+POST http://localhost:8000/api/tickets
+Content-Type: application/json
+
+{
+  "subject": "Тестовый тикет",
+  "status": "invalid"
+}
+
+### 9. Фильтрация (только открытые)
+GET http://localhost:8000/api/tickets?status=open
+
+### 10. Фильтрация (только закрытые)
+GET http://localhost:8000/api/tickets?status=closed
+
+### 11. Поиск по тексту (без учёта регистра)
+GET http://localhost:8000/api/tickets?q=пароль
+
+### 12. Получить статистику по ответам
+GET http://localhost:8000/api/tickets/stats
+
+
+
+### ЛАБА 3
+### 13. Регистрация нового пользователя (201)
+POST http://localhost:8000/auth/register
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "pass1234"
+}
+
+### 14. Повторная регистрация тем же логином (409)
+POST http://localhost:8000/auth/register
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "pass1234"
+}
+
+### 15. Регистрация второго пользователя (для проверки 403)
+POST http://localhost:8000/auth/register
+Content-Type: application/json
+
+{
+  "username": "bob",
+  "password": "pass1234"
+}
+
+### 16. GET /auth/me через Basic Auth (200, без пароля и хэша)
+GET http://localhost:8000/auth/me
+Authorization: Basic YWxpY2U6cGFzczEyMzQ=
+
+### 17. GET /auth/me с неверным паролем (401)
+GET http://localhost:8000/auth/me
+Authorization: Basic YWxpY2U6d3Jvbmc=
+
+### 18. Создать тикет с Basic Auth alice (201, owner_id подставит сервер)
+POST http://localhost:8000/api/tickets
+Authorization: Basic YWxpY2U6cGFzczEyMzQ=
+Content-Type: application/json
+
+{
+  "subject": "Тикет Алисы",
+  "description": "Проверка owner_id",
+  "status": "open"
+}
+
+### 19. Создать тикет с Basic Auth bob (201, owner_id = bob)
+POST http://localhost:8000/api/tickets
+Authorization: Basic Ym9iOnBhc3MxMjM0
+Content-Type: application/json
+
+{
+  "subject": "Тикет Боба",
+  "description": "Чужой тикет",
+  "status": "open"
+}
+
+### 20. Bob пытается удалить тикет Алисы (403)
+DELETE http://localhost:8000/api/tickets/37
+Authorization: Basic Ym9iOnBhc3MxMjM0
+
+### 21. Bob пытается изменить тикет Алисы (403)
+PATCH http://localhost:8000/api/tickets/37
+Authorization: Basic Ym9iOnBhc3MxMjM0
+Content-Type: application/json
+
+{
+  "status": "closed"
+}
+
+### 22. Alice удаляет СВОЙ тикет (204)
+DELETE http://localhost:8000/api/tickets/37
+Authorization: Basic YWxpY2U6cGFzczEyMzQ=
+
+
+
+### JWT 
+### 23. Логин → access_token
+POST http://localhost:8000/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "pass1234"
+}
+
+### 24. Логин с неверным паролем (401 без подсказки)
+POST http://localhost:8000/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "wrong"
+}
+
+### 25. GET /auth/me через Bearer (вставь токен из шага 23)
+GET http://localhost:8000/auth/me
+Authorization: Bearer ВСТАВЬ_ТОКЕН_СЮДА
+
+### 26. Создать тикет через Bearer (201)
+POST http://localhost:8000/api/tickets
+Authorization: Bearer ВСТАВЬ_ТОКЕН_СЮДА
+Content-Type: application/json
+
+{
+  "subject": "Тикет через JWT",
+  "description": "owner_id = alice",
+  "status": "open"
+}
+
+### 27. Подделанный JWT → 401
+GET http://localhost:8000/auth/me
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJmYWtlIn0.fakesignature
+
+### 28. Просроченный JWT → 401
+### (возьми настоящий токен и поменяй последний символ подписи)
+GET http://localhost:8000/auth/me
+Authorization: Bearer ВСТАВЬ_ИСПОРЧЕННЫЙ_ТОКЕН
+
+
+
+### АДМИН 
+
+### 29. Проверить, что admin существует и это роль admin
+GET http://localhost:8000/auth/me
+Authorization: Basic YWRtaW46YWRtaW4tdGVzdC1wYXNz
+
+### 30. Admin удаляет ЧУЖОЙ тикет (204)
+DELETE http://localhost:8000/api/tickets/2
+Authorization: Basic YWRtaW46YWRtaW4tdGVzdC1wYXNz
+
+### 31. Admin изменяет ЧУЖОЙ тикет (200)
+PATCH http://localhost:8000/api/tickets/3
+Authorization: Basic YWRtaW46YWRtaW4tdGVzdC1wYXNz
+Content-Type: application/json
+
+{
+  "status": "closed"
+}
+
+### 32. Попытка зарегистрироваться как admin → создаётся обычный user
+POST http://localhost:8000/auth/register
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "hacker123"
+}
+
+
+
+### RATE LIMIT 
+
+### 33. 1-я неудачная попытка (401)
+POST http://localhost:8000/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "wrong"
+}
+
+### 34. 2-я неудачная попытка (401)
+POST http://localhost:8000/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "wrong"
+}
+
+### 35. 3-я неудачная попытка (401)
+POST http://localhost:8000/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "wrong"
+}
+
+### 36. 4-я неудачная попытка (401)
+POST http://localhost:8000/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "wrong"
+}
+
+### 37. 5-я неудачная попытка (401)
+POST http://localhost:8000/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "wrong"
+}
+
+### 38. 6-я попытка → 429 Too Many Requests
+POST http://localhost:8000/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "wrong"
+}
+
+### 39. Даже с правильным паролем → 429 (в течение минуты)
+POST http://localhost:8000/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "pass1234"
+}
+
+### 40. Через минуту снова работает
+POST http://localhost:8000/auth/login
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "password": "pass1234"
+}
+
+### 41. Создать закрытый тикет (201)
+POST http://localhost:8000/api/tickets
+Authorization: Basic YWxpY2U6cGFzczEyMzQ=
+Content-Type: application/json
+
+{
+  "subject": "Закрытый тикет",
+  "description": "Уже решено",
+  "status": "closed"
+}
+
+### 42. Ответ на закрытый тикет → 409
+POST http://localhost:8000/api/tickets/4/replies
+Authorization: Basic YWxpY2U6cGFzczEyMzQ=
+Content-Type: application/json
+
+{
+  "author": "Петров",
+  "text": "Проблема"
+}
+
+### 43. Ответ на открытый тикет → 201
+POST http://localhost:8000/api/tickets/2/replies
+Authorization: Basic YWxpY2U6cGFzczEyMzQ=
+Content-Type: application/json
+
+{
+  "author": "Иванов",
+  "text": "Спасибо, проблема решена"
+}
+
+### 44. Получить ответы тикета
+GET http://localhost:8000/api/tickets/2/replies
