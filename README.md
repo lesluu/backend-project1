@@ -14,11 +14,12 @@
 ```bash
 
 git clone https://github.com/user_name/backend-project1.git
-cd backend-project1
-py -m venv .venv
-.venv\Scripts\activate
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-py manage.py runserver
+python manage.py migrate
+python manage.py seed_admin
+python manage.py runserver
 ```
 ## Эндпоинты 
 
@@ -70,3 +71,12 @@ EXPLAIN QUERY PLAN SELECT * FROM tickets_ticket WHERE status = 'open';
 
 text
 (3, 0, 0, 'SEARCH tickets_ticket USING INDEX idx_ticket_status (status=?)')
+
+## Лаба 4 — фронтенд
+
+![Интерфейс](frontend/screenshot.png)
+
+Запуск:
+1. Бэкенд: `py manage.py runserver`
+2. Фронтенд: `cd frontend && python -m http.server 5500`
+3. Открыть http://localhost:5500

@@ -39,5 +39,7 @@
     "token_field": "access_token",
     "owner_field": "owner_id",
     "admin": { "username": "admin", "password": "admin-test-pass" }
-  }
+  },
+  "frontend_url": "http://localhost:5500",
+  "cookie": { "login_path": "/auth/session" }
 }

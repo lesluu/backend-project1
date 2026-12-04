@@ -3,6 +3,7 @@ import logging
 
 logger = logging.getLogger("request")
 
+
 class RequestLogMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
@@ -18,4 +19,6 @@ class RequestLogMiddleware:
             response.status_code,
             duration_ms,
         )
+        response["X-Content-Type-Options"] = "nosniff"
+        response["X-Frame-Options"] = "DENY"
         return response

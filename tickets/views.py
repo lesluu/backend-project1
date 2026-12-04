@@ -3,6 +3,8 @@ from rest_framework.response import Response
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 from django.db.models import Count
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.utils.decorators import method_decorator
 
 from .models import Ticket, Reply
 from .serializers import TicketSerializer, ReplySerializer
@@ -17,6 +19,7 @@ class HealthView(APIView):
 class TicketListCreateView(APIView):
     permission_classes = [IsOwnerOrAdminOrReadOnly]
 
+    @method_decorator(ensure_csrf_cookie)
     def get(self, request):
         items = Ticket.objects.all()
 
