@@ -1,0 +1,45 @@
+{
+  "base_url": "http://localhost:8000",
+  "resource": "tickets",
+  "id_field": "id",
+  "missing_id": "999999",
+  "list_key": null,
+  "create": { "subject": "Не работает вход", "description": "Ошибка 500", "status": "open" },
+  "update": { "status": "closed" },
+  "required_field": "subject",
+  "errors": [
+    { "body": { "subject": "" }, "field": "subject" },
+    { "body": { "status": "invalid" }, "field": "status" },
+    { "body": { "description": "" }, "field": "description" }
+  ],
+  "filter": { "param": "status", "value": "open", "other": "closed" },
+  "openapi_path": "/api/schema/",
+  "text_field": "subject",
+  "search": { "param": "q", "field": "subject" },
+  "child": {
+    "resource": "replies",
+    "create": { "author": "Иванов", "text": "Спасибо, проблема решена" },
+    "parent_field": "ticket_id"
+  },
+  "rule": {
+    "description": "Нельзя ответить на закрытое обращение",
+    "parent": { "status": "closed" },
+    "setup": [],
+    "violate": { "method": "POST", "path": "/api/tickets/{id}/replies", "body": { "author": "Петров", "text": "Проблема" } },
+    "expect_status": 409
+  },
+  "stats_path": "/api/tickets/stats",
+  "auth": {
+    "scheme": "basic",
+    "register_path": "/auth/register",
+    "login_path": "/auth/login",
+    "me_path": "/auth/me",
+    "login_field": "username",
+    "password_field": "password",
+    "token_field": "access_token",
+    "owner_field": "owner_id",
+    "admin": { "username": "admin", "password": "admin-test-pass" }
+  },
+  "frontend_url": "http://localhost:5500",
+  "cookie": { "login_path": "/auth/session" }
+}
