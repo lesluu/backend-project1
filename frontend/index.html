@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' http://localhost:8000; style-src 'self' 'unsafe-inline'; connect-src 'self' http://localhost:8000;">
+  <title>Служба поддержки</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Служба поддержки</h1>
+    <div id="auth-bar">
+      <span id="user-info">Не вошли</span>
+      <button id="login-btn">Войти</button>
+      <button id="logout-btn" hidden>Выйти</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="login-section" hidden>
+      <h2>Вход</h2>
+      <form id="login-form">
+        <input name="username" placeholder="Логин" required autocomplete="username">
+        <input name="password" type="password" placeholder="Пароль" required autocomplete="current-password">
+        <button type="submit">Войти</button>
+        <p id="login-error" class="error"></p>
+      </form>
+    </section>
+
+    <section id="tickets-section">
+      <div class="toolbar">
+        <h2>Обращения</h2>
+        <button id="refresh-btn">Обновить</button>
+        <button id="new-ticket-btn" hidden>Новое</button>
+      </div>
+
+      <form id="create-form" hidden>
+        <input name="subject" placeholder="Тема" required maxlength="200">
+        <textarea name="description" placeholder="Описание" rows="2"></textarea>
+        <select name="status">
+          <option value="open">Открыт</option>
+          <option value="closed">Закрыт</option>
+        </select>
+        <button type="submit">Создать</button>
+        <p id="create-error" class="error"></p>
+      </form>
+
+      <ul id="tickets-list"></ul>
+      <p id="global-error" class="error"></p>
+    </section>
+
+    <section id="detail-section" hidden>
+      <button id="back-btn">← Назад</button>
+      <h2 id="detail-title"></h2>
+      <p id="detail-desc" class="desc"></p>
+      <p id="detail-status"></p>
+
+      <form id="edit-form" hidden>
+        <input name="subject" placeholder="Тема" required maxlength="200">
+        <textarea name="description" rows="2"></textarea>
+        <select name="status">
+          <option value="open">Открыт</option>
+          <option value="closed">Закрыт</option>
+        </select>
+        <button type="submit">Сохранить</button>
+        <p id="edit-error" class="error"></p>
+      </form>
+
+      <h3>Ответы</h3>
+      <ul id="replies-list"></ul>
+
+      <form id="reply-form" hidden>
+        <input name="author" placeholder="Ваше имя" required maxlength="100">
+        <textarea name="text" placeholder="Текст ответа" required rows="2"></textarea>
+        <button type="submit">Отправить</button>
+        <p id="reply-error" class="error"></p>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
