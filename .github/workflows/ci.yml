@@ -1,0 +1,54 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and start stack
+        run: docker compose up -d --build
+
+      - name: Wait for health
+        run: |
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:8080/health && break
+            sleep 2
+          done
+
+      - name: Test create ticket (201)
+        run: |
+          code=$(curl -s -o /tmp/out.json -w "%{http_code}" \
+            -u admin:admin-test-pass \
+            -H "Content-Type: application/json" \
+            -d '{"subject":"CI ticket","description":"x","status":"open"}' \
+            http://localhost:8080/api/tickets)
+          echo "create -> $code"; cat /tmp/out.json
+          test "$code" = "201"
+
+      - name: Test 404
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/api/tickets/999999)
+          echo "404 -> $code"; test "$code" = "404"
+
+      - name: Test 401
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "Content-Type: application/json" \
+            -d '{"subject":"x"}' http://localhost:8080/api/tickets)
+          echo "401 -> $code"; test "$code" = "401"
+
+      - name: Test X-Cache HIT/MISS
+        run: |
+          h1=$(curl -s -D - -o /dev/null http://localhost:8080/api/tickets/stats | grep -i x-cache)
+          h2=$(curl -s -D - -o /dev/null http://localhost:8080/api/tickets/stats | grep -i x-cache)
+          echo "1: $h1"; echo "2: $h2"
+          echo "$h1" | grep -qi "MISS"
+          echo "$h2" | grep -qi "HIT"
+
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v

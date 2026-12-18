@@ -41,5 +41,30 @@
     "admin": { "username": "admin", "password": "admin-test-pass" }
   },
   "frontend_url": "http://localhost:5500",
-  "cookie": { "login_path": "/auth/session" }
+  "cookie": { "login_path": "/auth/session" },
+
+  "compose_service": "backend",
+  "second_service": {
+    "name": "reports",
+    "trigger": {
+      "method": "GET",
+      "path": "/api/tickets/stats",
+      "body": null
+    },
+    "expect_when_down": [502, 503, 504]
+  },
+  "proxy_url": "http://localhost:8080",
+  "cache": {
+    "path": "/api/tickets/stats",
+    "header": "X-Cache"
+  },
+  "broker": {
+    "consumer": "notifier",
+    "trigger": {
+      "method": "POST",
+      "path": "/api/tickets",
+      "body": { "subject": "bc-{tag}", "description": "broker test", "status": "open" }
+    }
+  },
+  "public_url": null
 }

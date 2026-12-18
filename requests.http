@@ -52,7 +52,7 @@ GET http://localhost:8000/api/tickets?status=open
 GET http://localhost:8000/api/tickets?status=closed
 
 ### 11. Поиск по тексту (без учёта регистра)
-GET http://localhost:8000/api/tickets?q=пароль
+GET http://localhost:8000/api/tickets?q=п
 
 ### 12. Получить статистику по ответам
 GET http://localhost:8000/api/tickets/stats
@@ -297,7 +297,7 @@ Content-Type: application/json
 }
 
 ### 42. Ответ на закрытый тикет → 409
-POST http://localhost:8000/api/tickets/4/replies
+POST http://localhost:8000/api/tickets/20/replies
 Authorization: Basic YWxpY2U6cGFzczEyMzQ=
 Content-Type: application/json
 
@@ -318,3 +318,34 @@ Content-Type: application/json
 
 ### 44. Получить ответы тикета
 GET http://localhost:8000/api/tickets/2/replies
+
+### ЛАБА 5 — Docker 
+
+### 45. health через nginx
+GET http://localhost:8080/health
+
+### 46. список через nginx
+GET http://localhost:8080/api/tickets
+
+### 47. stats через nginx (1-й раз — X-Cache: MISS)
+GET http://localhost:8080/api/tickets/stats
+
+### 48. stats через nginx (2-й раз — X-Cache: HIT)
+GET http://localhost:8080/api/tickets/stats
+
+### 49. reports упал → 503 (сначала сбрось кэш в терминале: docker compose exec redis redis-cli DEL tickets:stats, затем docker compose stop reports)
+GET http://localhost:8080/api/tickets/stats
+
+### 50. создать тикет через nginx с Basic admin (201, owner_id = 1)
+POST http://localhost:8080/api/tickets
+Authorization: Basic YWRtaW46YWRtaW4tdGVzdC1wYXNz
+Content-Type: application/json
+
+{
+  "subject": "bc-test123",
+  "description": "x",
+  "status": "open"
+}
+
+### 51. проверить, что тикет на месте после down/up
+GET http://localhost:8080/api/tickets

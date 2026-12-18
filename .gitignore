@@ -26,4 +26,9 @@ Thumbs.db
 # Логи
 *.log
 
-Add-Content .gitignore ".cache/"
+# Кэш Django
+.cache/
+
+# Docker / Lab-5
+*.tar
+wsl-data.tar
